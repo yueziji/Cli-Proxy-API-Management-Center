@@ -23,7 +23,7 @@ const addedFieldIds = [
   'codexWebSearchResultCacheLimit',
   'routingSessionAffinityRebindOn',
   'claudeToolSearch',
-  'streamingSendKeepAliveBeforeFT',
+  'sendKeepaliveBeforeFt',
   'codexOrphanDelegationCompatibility',
   'codexResponseSteering',
   'antigravityConnectionPoolEnabled',

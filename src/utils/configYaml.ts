@@ -1,5 +1,6 @@
 import { isMap, isNode, isScalar, isSeq, parseDocument } from 'yaml';
 import type { Document } from 'yaml';
+import { parseConfigDocument } from '@/services/api/configYaml';
 
 const OPTIONS = { indent: 2, lineWidth: 120, minContentWidth: 0 };
 
@@ -39,7 +40,7 @@ function sections(doc: Document, text: string) {
 /** Retain unchanged block entries, including siblings inside edited sections. */
 export function stringifyConfigYaml(doc: Document, source: string): string {
   const formatted = doc.toString(OPTIONS);
-  const original = parseDocument(source);
+  const original = parseConfigDocument(source);
   if (original.errors.length > 0) return formatted;
   const baseline = original.toString(OPTIONS);
   if (formatted === baseline) return source;
@@ -75,5 +76,6 @@ export function stringifyConfigYaml(doc: Document, source: string): string {
     result = result.slice(0, start) + text + result.slice(end);
   }
   const eol = source.includes('\r\n') ? '\r\n' : '\n';
-  return result.replace(/\r?\n/g, eol);
+  const bom = source.startsWith('\uFEFF') ? '\uFEFF' : '';
+  return bom + result.replace(/\r?\n/g, eol);
 }

@@ -14,8 +14,9 @@ test('Russian quota reset messages resolve locally and interpolate the account a
   const messages = {
     reset_button: 'Сбросить квоту',
     reset_confirm_title: 'Сброс квоты Codex',
-    reset_confirm_message:
-      'Для сброса квоты Codex для «account.json» будет использован 1 ручной сброс. Продолжить?',
+    reset_credit_select: 'Выберите ручной сброс',
+    reset_credit_hint:
+      'Выбранный ручной сброс будет использован для сброса квоты Codex для «account.json». Время истечения — местное.',
     reset_confirm_button: 'Сбросить квоту',
     reset_success: 'Квота Codex для «account.json» сброшена',
     reset_failed: 'Не удалось сбросить квоту Codex для «account.json»: Нет доступных сбросов',

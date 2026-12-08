@@ -10,6 +10,9 @@ import type { ProviderKeyConfig } from '../src/types';
 import type { ProviderBrand, ProviderResource } from '../src/features/providers/types';
 import { BaseProviderForm } from '../src/features/providers/sheets/forms/BaseProviderForm';
 import { compatibilityLocales } from '../src/i18n/compatibilityLocales';
+import { mockConditionalProviderWrites } from './helpers/conditionalProviderWrites';
+
+mockConditionalProviderWrites();
 
 const originalGet = apiClient.get;
 const originalPut = apiClient.put;

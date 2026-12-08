@@ -1,5 +1,11 @@
 import { isMap as isYamlMap, isSeq, parseDocument, visit } from 'yaml';
-import { oauthMatchTerms, oauthRulesPath, parseConfigDocument } from './configYaml';
+import {
+  sourceStringList,
+  oauthRulesPath,
+  rebindModelsPath,
+  parseConfigDocument,
+  splitConfigStream,
+} from './configYaml';
 import { apiClient } from './client';
 import { normalizeConfigAliases } from '@/utils/configAliases';
 import { stringifyConfigYaml } from '@/utils/configYaml';
@@ -20,11 +26,12 @@ const hasOwn = (value: object, key: string): boolean =>
 
 const record = (): Record<string, unknown> => Object.create(null);
 
-function parseConfig(source: string): Record<string, unknown> {
-  const doc = parseDocument(source, { intAsBigInt: true });
+function parseConfig(source: string, canonicalize = false): Record<string, unknown> {
+  const doc = parseDocument(splitConfigStream(source).first, { intAsBigInt: true });
   if (doc.errors.length || doc.warnings.length) {
     throw new Error(`Invalid configuration YAML: ${[...doc.errors, ...doc.warnings][0].message}`);
   }
+  if (canonicalize) normalizeConfigAliases(doc);
   const active = new Set<object>();
   function convert(value: unknown, path: (string | number)[]): unknown {
     if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
@@ -40,13 +47,14 @@ function parseConfig(source: string): Record<string, unknown> {
     active.add(value);
     try {
       if (Array.isArray(value)) {
-        const terms =
+        const oauthTerms =
           path.length === 5 &&
           path[0] === oauthRulesPath[0] &&
           path[1] === oauthRulesPath[1] &&
           typeof path[3] === 'number' &&
           (path[4] === 'match' || path[4] === 'match-regexr');
-        return (terms ? oauthMatchTerms(doc, path, value) : value).map((item, i) =>
+        const models = path.length === 2 && rebindModelsPath.every((key, i) => path[i] === key);
+        return (oauthTerms || models ? sourceStringList(doc, path, value) : value).map((item, i) =>
           convert(item, [...path, i])
         );
       }
@@ -105,13 +113,8 @@ function fieldUrl(path: string[]): string {
 export function buildConfigPatch(beforeYaml: string, afterYaml: string): ConfigPatchPlan {
   // Alias DELETEs target the canonical field on the backend. Compare canonical
   // paths so a migration cannot PATCH a value and then delete it via its old name.
-  const canonical = (yaml: string) => {
-    const doc = parseDocument(yaml, { intAsBigInt: true });
-    if (!doc.errors.length && !doc.warnings.length) normalizeConfigAliases(doc);
-    return parseConfig(doc.toString());
-  };
-  const before = canonical(beforeYaml);
-  const after = canonical(afterYaml);
+  const before = parseConfig(beforeYaml, true);
+  const after = parseConfig(afterYaml, true);
   const deletions: string[][] = [];
   const emptyMaps: string[][] = [];
   function remove(value: unknown, path: string[]): void {
@@ -178,7 +181,7 @@ function assertSensitiveWordCommentsPreserved(patch: Record<string, unknown>, ya
     const changes = providers[provider];
     if (!isMap(changes) || !Array.isArray(changes['sensitive-words'])) continue;
     const path = ['oauth', 'providers', provider, 'sensitive-words'];
-    doc ??= parseDocument(yaml);
+    doc ??= parseDocument(splitConfigStream(yaml).first);
     const seq = doc.getIn(path, true);
     if (!isSeq(seq)) continue;
     visit(seq, {
@@ -244,7 +247,8 @@ export function rebaseConfigDraft(
   const plan = buildConfigPatch(beforeYaml, draftYaml);
   // Validate readback and reject ambiguous list mutations before advancing the baseline.
   assertConfigListsUnchanged(beforeYaml, draftYaml, latestYaml);
-  const doc = parseConfigDocument(latestYaml);
+  const { first, tail } = splitConfigStream(latestYaml);
+  const doc = parseConfigDocument(first);
   // Readback can still use historical paths (for example after a failed save).
   // Normalize the leaves being replayed so a cleared alias cannot reappear.
   const replayPaths = [...plan.deletions, ...(plan.emptyMaps ?? [])].map((path) => path.join('.'));
@@ -292,7 +296,7 @@ export function rebaseConfigDraft(
       doc.deleteIn(parent);
     }
   }
-  return stringifyConfigYaml(doc, latestYaml);
+  return stringifyConfigYaml(doc, first) + tail;
 }
 
 export function hasConfigPatchChanges(plan: ConfigPatchPlan): boolean {

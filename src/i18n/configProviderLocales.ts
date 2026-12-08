@@ -18,23 +18,9 @@ export const configProviderLocales = {
         label: '搜索结果缓存容量',
         hint: '最多保留的缓存条目数。留空或设为 0 使用默认的 1024 条，不能为负数。',
       },
-      routingSessionAffinityRebindOn: {
-        label: '会话换号策略',
-        hint: '仅在启用会话亲和性时生效。any：凭据错误时换号；quota：瞬时错误仅为本次请求切换，配额或认证错误重新绑定；never：保持原凭据并返回错误或在原凭据上重试。',
-        options: {
-          default: '后端默认（any）',
-          any: '凭据错误时换号',
-          quota: '配额或认证错误时换号',
-          never: '保持原凭据',
-        },
-      },
       claudeToolSearch: {
         label: 'Claude 工具搜索',
         hint: '为路由到 Claude 的 Codex Responses 请求启用工具搜索。支持的凭据使用 Anthropic 原生工具搜索，其余采用兼容转换。默认关闭。',
-      },
-      streamingSendKeepAliveBeforeFT: {
-        label: '首 token 前发送心跳',
-        hint: '在首 token 到达前发送 SSE 心跳。仅在心跳间隔大于 0 时生效，默认关闭。',
       },
     },
     validation: {
@@ -60,23 +46,9 @@ export const configProviderLocales = {
         label: '搜尋結果快取容量',
         hint: '最多保留的快取項目數。留空或設為 0 使用預設的 1024 筆，不得為負數。',
       },
-      routingSessionAffinityRebindOn: {
-        label: '工作階段換號策略',
-        hint: '僅在啟用工作階段親和性時生效。any：憑證錯誤時換號；quota：暫時錯誤僅為本次請求切換，配額或驗證錯誤重新綁定；never：保持原憑證並回傳錯誤或在原憑證上重試。',
-        options: {
-          default: '後端預設（any）',
-          any: '憑證錯誤時換號',
-          quota: '配額或驗證錯誤時換號',
-          never: '保持原憑證',
-        },
-      },
       claudeToolSearch: {
         label: 'Claude 工具搜尋',
         hint: '為路由至 Claude 的 Codex Responses 請求啟用工具搜尋。支援的憑證使用 Anthropic 原生工具搜尋，其餘採用相容轉換。預設關閉。',
-      },
-      streamingSendKeepAliveBeforeFT: {
-        label: '首個 token 前傳送心跳',
-        hint: '在首個 token 到達前傳送 SSE 心跳。僅在心跳間隔大於 0 時生效，預設關閉。',
       },
     },
     validation: {
@@ -102,23 +74,9 @@ export const configProviderLocales = {
         label: 'Search result cache capacity',
         hint: 'Maximum retained entries. Blank or 0 uses the default 1024 entries. Must not be negative.',
       },
-      routingSessionAffinityRebindOn: {
-        label: 'Session credential failover',
-        hint: 'Requires session affinity. any: rebind on credential errors; quota: preserve the binding for transient errors and rebind on quota or auth errors; never: keep the credential and return the error or retry it.',
-        options: {
-          default: 'Backend default (any)',
-          any: 'Rebind on credential errors',
-          quota: 'Rebind on quota or auth errors',
-          never: 'Keep the original credential',
-        },
-      },
       claudeToolSearch: {
         label: 'Claude tool search',
         hint: 'Enable tool search for Codex Responses requests routed to Claude. Supported credentials use Anthropic native tool search; other routes use a compatible translation. Default off.',
-      },
-      streamingSendKeepAliveBeforeFT: {
-        label: 'Send heartbeats before the first token',
-        hint: 'Send SSE heartbeats before the first token arrives. Requires a heartbeat interval greater than 0. Default off.',
       },
     },
     validation: {
@@ -144,23 +102,9 @@ export const configProviderLocales = {
         label: 'Ёмкость кэша результатов поиска',
         hint: 'Максимальное число записей. Пустое поле или 0: 1024 записи. Отрицательные значения запрещены.',
       },
-      routingSessionAffinityRebindOn: {
-        label: 'Смена учётных данных сессии',
-        hint: 'Требует привязки сессии. any: смена при ошибках учётных данных; quota: временные ошибки сохраняют привязку, ошибки квоты или авторизации меняют её; never: сохранить учётные данные и вернуть ошибку или повторить запрос.',
-        options: {
-          default: 'По умолчанию (any)',
-          any: 'При ошибках учётных данных',
-          quota: 'При ошибках квоты или авторизации',
-          never: 'Сохранить исходные учётные данные',
-        },
-      },
       claudeToolSearch: {
         label: 'Поиск инструментов Claude',
         hint: 'Включить поиск инструментов для запросов Codex Responses к Claude. Поддерживаемые учётные данные используют нативный поиск Anthropic, остальные — совместимое преобразование. По умолчанию выключено.',
-      },
-      streamingSendKeepAliveBeforeFT: {
-        label: 'Отправлять heartbeat до первого токена',
-        hint: 'Отправлять SSE heartbeat до первого токена. Требуется интервал heartbeat больше 0. По умолчанию выключено.',
       },
     },
     validation: {

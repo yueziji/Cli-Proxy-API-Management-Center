@@ -31,7 +31,7 @@ const fields = [
   ['codexWebSearchResultCacheLimit', 'client.codex.web-search-result-cache.limit', '2048', '512'],
   ['routingSessionAffinityRebindOn', 'routing.session-affinity-rebind-on', 'quota', 'never'],
   ['claudeToolSearch', 'upstream.claude.tool-search', true, false],
-  ['streamingSendKeepAliveBeforeFT', 'requests.streaming.send-keepalive-before-ft', true, false],
+  ['sendKeepaliveBeforeFt', 'requests.streaming.send-keepalive-before-ft', true, false],
 ] as const;
 
 describe('client tools and session configuration', () => {
@@ -64,16 +64,18 @@ describe('client tools and session configuration', () => {
     });
     const defaults = runVisualConfig('{}').visualValues;
     for (const [key, , initial] of fields) {
-      expect(defaults[key]).toBe(typeof initial === 'boolean' ? false : '');
+      expect(defaults[key]).toBe(
+        key === 'routingSessionAffinityRebindOn' ? 'any' : typeof initial === 'boolean' ? false : ''
+      );
     }
   });
 
-  test('clearing cache parameters and failover uses backend defaults without deleting siblings', () => {
+  test('resetting cache parameters and failover preserves siblings', () => {
     const changed = runVisualConfig(source, [
       {
         codexWebSearchResultCacheTTL: '',
         codexWebSearchResultCacheLimit: '',
-        routingSessionAffinityRebindOn: '',
+        routingSessionAffinityRebindOn: 'any',
       },
     ]);
     const output = changed.applyVisualChangesToYaml(source);
@@ -81,11 +83,14 @@ describe('client tools and session configuration', () => {
     expect(doc.getIn(['client', 'codex', 'web-search-result-cache']).toJSON()).toEqual({
       enabled: true,
     });
-    expect(doc.getIn(['routing']).toJSON()).toEqual({ 'session-affinity': true });
+    expect(doc.getIn(['routing']).toJSON()).toEqual({
+      'session-affinity': true,
+      'session-affinity-rebind-on': 'any',
+    });
     const plan = buildConfigPatch(source, output);
     expect(plan.deletions).toContainEqual(['client', 'codex', 'web-search-result-cache', 'ttl']);
     expect(plan.deletions).toContainEqual(['client', 'codex', 'web-search-result-cache', 'limit']);
-    expect(plan.deletions).toContainEqual(['routing', 'session-affinity-rebind-on']);
+    expect(plan.patch).toEqual({ routing: { 'session-affinity-rebind-on': 'any' } });
   });
 
   test('recovery replays a changed cache leaf onto the latest sibling values', () => {
@@ -144,7 +149,7 @@ describe('client tools and session configuration', () => {
     });
   }
   test('zero cache capacity and supported failover choices remain valid', () => {
-    for (const rebind of ['', 'any', 'quota', 'never']) {
+    for (const rebind of ['any', 'quota', 'never'] as const) {
       const changed = runVisualConfig('{}', [
         {
           routingSessionAffinityRebindOn: rebind,
@@ -154,7 +159,9 @@ describe('client tools and session configuration', () => {
       expect(changed.visualValidationErrors.routingSessionAffinityRebindOn).toBeUndefined();
       expect(changed.visualValidationErrors.codexWebSearchResultCacheLimit).toBeUndefined();
     }
-    const invalid = runVisualConfig('{}', [{ routingSessionAffinityRebindOn: 'sometimes' }]);
+    const invalid = runVisualConfig('{}', [
+      { routingSessionAffinityRebindOn: 'sometimes' as 'any' },
+    ]);
     expect(invalid.visualValidationErrors.routingSessionAffinityRebindOn).toBe(
       'invalid_session_affinity_rebind'
     );

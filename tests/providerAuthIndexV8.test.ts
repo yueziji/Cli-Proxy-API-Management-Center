@@ -10,6 +10,9 @@ import {
 } from '@/services/api/transformers';
 import { withoutProviderAuthIndexes } from '@/services/api/providerMetadata';
 import type { ProviderKeyConfig, OpenAIProviderConfig } from '@/types';
+import { mockConditionalProviderWrites } from './helpers/conditionalProviderWrites';
+
+mockConditionalProviderWrites();
 
 const originalGet = apiClient.get;
 const originalPut = apiClient.put;

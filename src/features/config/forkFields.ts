@@ -6,9 +6,7 @@ export const FORK_VISUAL_DEFAULTS = {
   codexWebSearchResultCacheEnabled: false,
   codexWebSearchResultCacheTTL: '',
   codexWebSearchResultCacheLimit: '',
-  routingSessionAffinityRebindOn: '',
   claudeToolSearch: false,
-  streamingSendKeepAliveBeforeFT: false,
 };
 
 export type ForkVisualConfigValues = typeof FORK_VISUAL_DEFAULTS;
@@ -42,18 +40,8 @@ export const FORK_ADDITION_FIELDS = [
     kind: 'integer',
   },
   {
-    key: 'routingSessionAffinityRebindOn',
-    path: 'routing.session-affinity-rebind-on'.split('.'),
-    kind: 'string',
-  },
-  {
     key: 'claudeToolSearch',
     path: 'upstream.claude.tool-search'.split('.'),
-    kind: 'boolean',
-  },
-  {
-    key: 'streamingSendKeepAliveBeforeFT',
-    path: 'requests.streaming.send-keepalive-before-ft'.split('.'),
     kind: 'boolean',
   },
 ] as const;
@@ -62,7 +50,7 @@ export const FORK_ADDITION_FIELDS = [
 export const FORK_COMMON_FIELD_IDS = ['requestLog'] as const;
 
 export const FORK_CONFIG_SEARCH_ENTRIES: Record<
-  'logging' | 'advanced' | 'network' | 'streaming',
+  'logging' | 'advanced',
   ConfigFieldSearchEntry[]
 > = {
   advanced: [
@@ -109,24 +97,6 @@ export const FORK_CONFIG_SEARCH_ENTRIES: Record<
       labelKey: 'config_management.visual.sections.system.request_log',
       hintKey: 'config_management.visual.sections.system.request_log_desc',
       yamlKeys: ['observability', 'logs', 'request-log'],
-    },
-  ],
-  network: [
-    {
-      fieldId: 'routingSessionAffinityRebindOn',
-      sectionId: 'network',
-      labelKey: 'config_management.visual.additions.routingSessionAffinityRebindOn.label',
-      hintKey: 'config_management.visual.additions.routingSessionAffinityRebindOn.hint',
-      yamlKeys: ['routing', 'session-affinity-rebind-on'],
-    },
-  ],
-  streaming: [
-    {
-      fieldId: 'streamingSendKeepAliveBeforeFT',
-      sectionId: 'streaming',
-      labelKey: 'config_management.visual.additions.streamingSendKeepAliveBeforeFT.label',
-      hintKey: 'config_management.visual.additions.streamingSendKeepAliveBeforeFT.hint',
-      yamlKeys: ['requests', 'streaming', 'send-keepalive-before-ft'],
     },
   ],
 };

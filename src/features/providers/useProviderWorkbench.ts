@@ -7,7 +7,6 @@ import { withDisableAllModelsRule } from '@/components/providers/utils';
 import type {
   Config,
   ProviderSource,
-  GeminiKeyConfig,
   ModelAlias,
   OpenAIProviderConfig,
   ProviderKeyConfig,
@@ -136,7 +135,7 @@ const buildModelAliases = (
 export const buildProviderKeyConfig = (
   brand: 'gemini' | 'interactions' | 'codex' | 'meta' | 'xai' | 'claude' | 'vertex',
   input: ProviderEntryFormInput,
-  existing?: ProviderKeyConfig | GeminiKeyConfig | null
+  existing?: ProviderKeyConfig | null
 ): ProviderKeyConfig => {
   const headers = headersFromEntries(input.headers);
   const models = buildModelAliases(input.models);
@@ -183,7 +182,11 @@ export const buildProviderKeyConfig = (
       sensitiveWords: parseTextList(input.cloak.sensitiveWordsText),
       sensitiveWordsReplace: input.cloak.sensitiveWordsReplace,
       sensitivePatternsReplace: input.cloak.sensitivePatternsReplace,
-      cacheUserId: input.cloak.cacheUserId === true,
+      // An unchecked default is not an override unless this key already has one.
+      cacheUserId:
+        input.cloak.cacheUserId || existing?.cloak?.cacheUserId !== undefined
+          ? input.cloak.cacheUserId
+          : undefined,
     };
   }
   if (brand === 'claude') {
@@ -281,7 +284,7 @@ export function buildNativeConnectionMembers(
   return members;
 }
 
-const buildOpenAIConfig = (
+export const buildOpenAIConfig = (
   input: ProviderEntryFormInput,
   existing?: OpenAIProviderConfig | null
 ): OpenAIProviderConfig => {
@@ -289,17 +292,13 @@ const buildOpenAIConfig = (
   const models = buildModelAliases(input.models, true);
   const apiKeyEntries =
     input.apiKeyEntries
-      ?.map((entry, index) => {
-        const fallbackApiKey =
-          entry.existingApiKey?.trim() || existing?.apiKeyEntries?.[index]?.apiKey?.trim() || '';
-        return {
-          apiKey: entry.apiKey.trim() || fallbackApiKey,
-          sourceIndex: entry.sourceIndex,
-          proxyUrl: entry.proxyUrl.trim() || undefined,
-          weight: entry.weight,
-          authIndex: entry.authIndex?.trim() || undefined,
-        };
-      })
+      ?.map((entry) => ({
+        apiKey: entry.apiKey.trim() || entry.existingApiKey?.trim() || '',
+        sourceIndex: entry.sourceIndex,
+        proxyUrl: entry.proxyUrl.trim() || undefined,
+        weight: entry.weight,
+        authIndex: entry.authIndex?.trim() || undefined,
+      }))
       .filter((entry) => entry.apiKey) ?? [];
 
   return {
@@ -419,12 +418,15 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
 
   const createProvider = useCallback(
     async (brand: ProviderBrand, input: ProviderEntryFormInput) => {
+      const assertConnection = guardConfigConnection();
       setMutating(true);
       try {
         if (brand === 'openaiCompatibility') {
           await providersApi.createOpenAIProvider(buildOpenAIConfig(input));
         }
+        assertConnection();
         await refetch();
+        assertConnection();
       } finally {
         setMutating(false);
       }
@@ -484,6 +486,7 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
 
   const toggleDisabled = useCallback(
     async (resource: ProviderResource, disabled: boolean) => {
+      const assertConnection = guardConfigConnection();
       setMutating(true);
       try {
         const brand = resource.brand;
@@ -495,7 +498,9 @@ export function useProviderWorkbench(): UseProviderWorkbenchResult {
             (resource.raw as OpenAIProviderConfig).source
           );
         }
+        assertConnection();
         await refetch();
+        assertConnection();
       } finally {
         setMutating(false);
       }
