@@ -1147,6 +1147,10 @@
     },
     "visual": {
       "serverExtras": {
+        "serverId": {
+          "label": "部署 ID",
+          "hint": "部署的稳定 UUID。留空并保存会生成新的 ID。"
+        },
         "trustedProxies": {
           "label": "可信代理",
           "hint": "填写 IP 地址或 CIDR；留空不信任转发头。信任覆盖所有地址的网段有客户端 IP 伪造风险。重启后端后生效。"
@@ -1179,13 +1183,14 @@
           "hint": "默认开启。仅广播元数据，不改变实际 API 鉴权。"
         },
         "discoveryTitle": "局域网发现",
-        "discoveryHint": "需要支持组播的物理网卡及非回环监听地址。Docker 通常需使用 host 网络；不保证服务可达。",
-        "serverId": {
-          "label": "部署 ID",
-          "hint": "部署的稳定 UUID。留空并保存会生成新的 ID。"
-        }
+        "discoveryHint": "需要支持组播的物理网卡及非回环监听地址。Docker 通常需使用 host 网络；不保证服务可达。"
       },
       "additions": {
+        "oauthErrorRules": {
+          "label": "OAuth 请求错误规则",
+          "hint": "按 OAuth 渠道依次匹配上游错误，决定是否重试其他凭证或进入冷却。",
+          "channel": "OAuth 渠道（可输入插件渠道名）"
+        },
         "oauthTitle": "OAuth 提供商行为",
         "oauthHint": "本组提供商设置仅适用于 OAuth/认证文件凭证，不影响 API Key 凭证。",
         "claudeTitle": "Claude",
@@ -1301,12 +1306,7 @@
         },
         "codexLiveMediaRelayICEServers": {
           "label": "ICE 服务器",
-          "hint": "可选的 STUN/TURN 服务器，URL 支持 stun:、stuns:、turn: 或 turns:。JSON 配置 API 不返回 TURN 凭据。请通过密码字段填写凭据，勿将秘密暴露在截图或日志中。"
-        },
-        "oauthErrorRules": {
-          "label": "OAuth 请求错误规则",
-          "hint": "按 OAuth 渠道依次匹配上游错误，决定是否重试其他凭据或进入冷却。",
-          "channel": "OAuth 渠道（可输入插件渠道名）"
+          "hint": "可选的 STUN/TURN 服务器，URL 支持 stun:、stuns:、turn: 或 turns:。JSON 配置 API 不返回 TURN 凭证。请通过密码字段填写凭证，勿将秘密暴露在截图或日志中。"
         },
         "routingSessionAffinityRebindOn": {
           "label": "会话重新绑定条件",
@@ -1581,6 +1581,8 @@
         "boolean_false": "false"
       },
       "validation": {
+        "invalid_server_id": "请输入带连字符的非零 UUID。",
+        "invalid_oauth_error_rules": "请检查“{{channel}}”第 {{number}} 条规则的状态码、匹配条件和动作。",
         "invalid_trusted_proxies": "每个可信代理必须是有效的 IP 地址或 CIDR。",
         "invalid_discovery_service_type": "请使用 _名称._tcp 格式：名称为 1–15 位英文字母、数字或连字符，首尾不能是连字符。",
         "validation_blocked": "请先修复表单校验错误再保存",
@@ -1605,8 +1607,6 @@
         "payload_replace_invalid_paths": "请至少输入一个非空 JSON 路径。路径不能与角色、all 或 positions 同时指定。",
         "payload_replace_invalid_models": "请至少添加一个模型，模型名称不能为空，且条件必须有效。",
         "payload_replace_invalid_replacements": "请至少添加一项有效替换。字面量源文本不能为空；正则使用 Go RE2。替换文本为空时会删除匹配文本。",
-        "invalid_server_id": "请输入带连字符的非零 UUID。",
-        "invalid_oauth_error_rules": "请检查 {{channel}} 的状态码、匹配条件和动作。",
         "invalid_catalog_source": "请输入 http(s) URL 或绝对文件路径。"
       },
       "common": {

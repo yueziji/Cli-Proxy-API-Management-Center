@@ -1147,6 +1147,10 @@
     },
     "visual": {
       "serverExtras": {
+        "serverId": {
+          "label": "部署 ID",
+          "hint": "部署的固定 UUID。留空並儲存會產生新的 ID。"
+        },
         "trustedProxies": {
           "label": "可信任代理",
           "hint": "填寫 IP 位址或 CIDR；留空不信任轉送標頭。信任涵蓋所有位址的網段有用戶端 IP 偽造風險。重新啟動後端後生效。"
@@ -1179,13 +1183,14 @@
           "hint": "預設開啟。僅廣播中繼資料，不改變實際 API 身分驗證。"
         },
         "discoveryTitle": "區域網路探索",
-        "discoveryHint": "需要支援多播的實體網卡及非回環監聽位址。Docker 通常需使用 host 網路；不保證服務可連線。",
-        "serverId": {
-          "label": "部署 ID",
-          "hint": "部署的固定 UUID。留空並儲存會產生新的 ID。"
-        }
+        "discoveryHint": "需要支援多播的實體網卡及非回環監聽位址。Docker 通常需使用 host 網路；不保證服務可連線。"
       },
       "additions": {
+        "oauthErrorRules": {
+          "label": "OAuth 請求錯誤規則",
+          "hint": "依 OAuth 管道順序比對上游錯誤，決定是否重試其他憑證或進入冷卻。",
+          "channel": "OAuth 管道（可輸入插件管道名稱）"
+        },
         "oauthTitle": "OAuth 供應商行為",
         "oauthHint": "本組供應商設定僅適用於 OAuth/驗證檔案憑證，不影響 API Key 憑證。",
         "claudeTitle": "Claude",
@@ -1302,11 +1307,6 @@
         "codexLiveMediaRelayICEServers": {
           "label": "ICE 伺服器",
           "hint": "可選的 STUN/TURN 伺服器，URL 支援 stun:、stuns:、turn: 或 turns:。JSON 設定 API 不會傳回 TURN 憑證。請透過密碼欄位填寫憑證，勿將機密暴露在螢幕截圖或日誌中。"
-        },
-        "oauthErrorRules": {
-          "label": "OAuth 請求錯誤規則",
-          "hint": "依 OAuth 管道順序比對上游錯誤，決定是否重試其他憑證或進入冷卻。",
-          "channel": "OAuth 管道（可輸入外掛管道名稱）"
         },
         "routingSessionAffinityRebindOn": {
           "label": "工作階段重新綁定條件",
@@ -1581,6 +1581,8 @@
         "boolean_false": "false"
       },
       "validation": {
+        "invalid_server_id": "請輸入含連字號的非零 UUID。",
+        "invalid_oauth_error_rules": "請檢查「{{channel}}」第 {{number}} 條規則的狀態碼、比對條件與動作。",
         "invalid_trusted_proxies": "每個可信任代理必須是有效的 IP 位址或 CIDR。",
         "invalid_discovery_service_type": "請使用 _名稱._tcp 格式：名稱為 1–15 位英文字母、數字或連字號，首尾不能是連字號。",
         "validation_blocked": "請先修復表單驗證錯誤再儲存",
@@ -1605,8 +1607,6 @@
         "payload_replace_invalid_paths": "請至少輸入一個非空的 JSON 路徑。路徑不可與角色、all 或 positions 同時指定。",
         "payload_replace_invalid_models": "請至少新增一個模型，模型名稱不可為空，且條件必須有效。",
         "payload_replace_invalid_replacements": "請至少新增一項有效替換。字面值來源文字不可為空；正規表示式使用 Go RE2。替換文字為空時會刪除符合的文字。",
-        "invalid_server_id": "請輸入含連字號的非零 UUID。",
-        "invalid_oauth_error_rules": "請檢查 {{channel}} 的狀態碼、比對條件與動作。",
         "invalid_catalog_source": "請輸入 http(s) URL 或絕對檔案路徑。"
       },
       "common": {

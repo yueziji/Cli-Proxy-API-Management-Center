@@ -1154,6 +1154,10 @@
     },
     "visual": {
       "serverExtras": {
+        "serverId": {
+          "label": "Deployment ID",
+          "hint": "Stable UUID for this deployment. Saving an empty value generates a new ID."
+        },
         "trustedProxies": {
           "label": "Trusted proxies",
           "hint": "IP addresses or CIDRs; empty means forwarded headers are not trusted. Trusting all-address ranges risks client IP spoofing. Requires a backend restart."
@@ -1186,13 +1190,14 @@
           "hint": "On by default. Broadcast metadata only; does not change actual API authentication."
         },
         "discoveryTitle": "LAN discovery",
-        "discoveryHint": "Requires multicast-capable physical interfaces and a non-loopback listener. Docker usually needs host networking; reachability is not guaranteed.",
-        "serverId": {
-          "label": "Deployment ID",
-          "hint": "Stable UUID for this deployment. Saving an empty value generates a new ID."
-        }
+        "discoveryHint": "Requires multicast-capable physical interfaces and a non-loopback listener. Docker usually needs host networking; reachability is not guaranteed."
       },
       "additions": {
+        "oauthErrorRules": {
+          "label": "OAuth request error rules",
+          "hint": "Match upstream errors in order for each OAuth channel to control credential failover and cooldown.",
+          "channel": "OAuth channel (or enter a plugin channel)"
+        },
         "oauthTitle": "OAuth provider behavior",
         "oauthHint": "These provider settings apply only to OAuth/file-backed credentials, not API-key credentials.",
         "claudeTitle": "Claude",
@@ -1309,11 +1314,6 @@
         "codexLiveMediaRelayICEServers": {
           "label": "ICE servers",
           "hint": "Optional STUN/TURN servers using stun:, stuns:, turn:, or turns: URLs. TURN credentials are omitted from the JSON config API. Enter the credential as a password and keep secrets out of screenshots and logs."
-        },
-        "oauthErrorRules": {
-          "label": "OAuth request error rules",
-          "hint": "Match upstream errors in order for each OAuth channel to control credential failover and cooldown.",
-          "channel": "OAuth channel (or enter a plugin channel)"
         },
         "routingSessionAffinityRebindOn": {
           "label": "Session rebind on failure",
@@ -1588,6 +1588,8 @@
         "boolean_false": "false"
       },
       "validation": {
+        "invalid_server_id": "Enter a nonzero UUID with hyphens.",
+        "invalid_oauth_error_rules": "Check the status, matches and action for rule {{number}} in “{{channel}}”.",
         "invalid_trusted_proxies": "Each trusted proxy must be a valid IP address or CIDR.",
         "invalid_discovery_service_type": "Use _name._tcp: name must be 1–15 letters, digits or hyphens, with no leading or trailing hyphen.",
         "validation_blocked": "Fix validation errors before saving",
@@ -1612,8 +1614,6 @@
         "payload_replace_invalid_paths": "Enter at least one non-blank JSON path. Paths cannot be combined with a role, all, or positions.",
         "payload_replace_invalid_models": "Add at least one model with a non-empty name and valid conditions.",
         "payload_replace_invalid_replacements": "Add at least one valid replacement. Literal sources cannot be empty. Regex uses Go RE2; an empty replacement deletes the matched text.",
-        "invalid_server_id": "Enter a nonzero UUID with hyphens.",
-        "invalid_oauth_error_rules": "Check the status, matches and action for {{channel}}.",
         "invalid_catalog_source": "Enter an http(s) URL or an absolute file path."
       },
       "common": {

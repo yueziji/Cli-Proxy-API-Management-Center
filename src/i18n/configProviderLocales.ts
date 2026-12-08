@@ -2,6 +2,12 @@ export const configProviderLocales = {
   'zh-CN': {
     additions: {
       clientToolsTitle: '客户端与工具',
+      codexLiveMediaRelayICEServers: {
+        hint: '可选的 STUN/TURN 服务器，URL 支持 stun:、stuns:、turn: 或 turns:。JSON 配置 API 不返回 TURN 凭据。请通过密码字段填写凭据，勿将秘密暴露在截图或日志中。',
+      },
+      oauthErrorRules: {
+        hint: '按 OAuth 渠道依次匹配上游错误，决定是否重试其他凭据或进入冷却。',
+      },
       codexEnableApplyPatch: {
         label: '扩展 apply_patch 支持',
         hint: '默认关闭：仍保留模型原生声明的 freeform apply_patch 能力。开启后，所有路由执行器均支持的非模板及桥接模型也会声明 freeform 能力。',
@@ -25,11 +31,15 @@ export const configProviderLocales = {
     },
     validation: {
       invalid_session_affinity_rebind: '请选择 any、quota、never，或使用后端默认值。',
+      invalid_oauth_error_rules: '请检查 {{channel}} 的状态码、匹配条件和动作。',
     },
   },
   'zh-TW': {
     additions: {
       clientToolsTitle: '用戶端與工具',
+      oauthErrorRules: {
+        channel: 'OAuth 管道（可輸入外掛管道名稱）',
+      },
       codexEnableApplyPatch: {
         label: '擴充 apply_patch 支援',
         hint: '預設關閉：仍保留模型原生宣告的 freeform apply_patch 能力。開啟後，所有路由執行器均支援的非範本及橋接模型也會宣告 freeform 能力。',
@@ -53,6 +63,7 @@ export const configProviderLocales = {
     },
     validation: {
       invalid_session_affinity_rebind: '請選擇 any、quota、never，或使用後端預設值。',
+      invalid_oauth_error_rules: '請檢查 {{channel}} 的狀態碼、比對條件與動作。',
     },
   },
   en: {
@@ -81,6 +92,7 @@ export const configProviderLocales = {
     },
     validation: {
       invalid_session_affinity_rebind: 'Choose any, quota, never, or the backend default.',
+      invalid_oauth_error_rules: 'Check the status, matches and action for {{channel}}.',
     },
   },
   ru: {
@@ -109,6 +121,22 @@ export const configProviderLocales = {
     },
     validation: {
       invalid_session_affinity_rebind: 'Выберите any, quota, never или значение по умолчанию.',
+      invalid_oauth_error_rules: 'Проверьте код состояния, условия и действие для {{channel}}.',
+    },
+  },
+  vi: {
+    validation: {
+      invalid_oauth_error_rules: 'Kiểm tra mã trạng thái, điều kiện khớp và hành động của {{channel}}.',
+    },
+  },
+  ko: {
+    validation: {
+      invalid_oauth_error_rules: '{{channel}}의 상태 코드, 일치 조건 및 동작을 확인하세요.',
+    },
+  },
+  tr: {
+    validation: {
+      invalid_oauth_error_rules: '{{channel}} için durum kodunu, eşleşmeleri ve eylemi kontrol edin.',
     },
   },
 } as const;

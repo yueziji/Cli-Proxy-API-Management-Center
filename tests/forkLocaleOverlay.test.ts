@@ -39,7 +39,7 @@ describe('fork locale overlay', () => {
   });
 
   test('keeps group-name translations outside upstream JSON for all supported locales', async () => {
-    for (const language of Object.keys(forkLocales) as (keyof typeof forkLocales)[]) {
+    for (const language of ['en', 'zh-CN', 'zh-TW', 'ru', 'vi', 'ko'] as const) {
       const base = await Bun.file(`src/i18n/locales/${language}.json`).json();
       expect(base.providersPage.form).not.toHaveProperty('groupNameHint');
       const translations = createInstance();
@@ -52,6 +52,18 @@ describe('fork locale overlay', () => {
         forkLocales[language].providersPage.form.groupNameHint
       );
       expect(translations.t('nav.dashboard')).toBe(base.nav.dashboard);
+    }
+  });
+
+  test('keeps OAuth rule validation wording in the overlay for every locale', async () => {
+    for (const language of Object.keys(forkLocales)) {
+      const base = await Bun.file(`src/i18n/locales/${language}.json`).json();
+      const upstream = base.config_management.visual.validation.invalid_oauth_error_rules;
+      const { translation } = withForkResources({ [language]: { translation: base } })[language];
+      expect(upstream).toContain('{{number}}');
+      const validation = translation.config_management.visual.validation.invalid_oauth_error_rules;
+      expect(validation).toContain('{{channel}}');
+      expect(validation).not.toContain('{{number}}');
     }
   });
 

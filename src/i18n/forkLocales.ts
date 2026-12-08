@@ -404,6 +404,9 @@ export const forkLocales = {
     },
   },
   vi: {
+    config_management: {
+      visual: { validation: configProviderLocales.vi.validation },
+    },
     providersPage: {
       modelOptions: {
         modalities: {
@@ -420,6 +423,9 @@ export const forkLocales = {
     },
   },
   ko: {
+    config_management: {
+      visual: { validation: configProviderLocales.ko.validation },
+    },
     providersPage: {
       modelOptions: {
         modalities: {
@@ -433,6 +439,11 @@ export const forkLocales = {
         groupNameHint:
           '같은 공급자 그룹의 키는 이 이름을 공유합니다. 비워 두면 생성 시 이름이 자동으로 지정되고, 편집 시 기존 이름이 유지됩니다.',
       },
+    },
+  },
+  tr: {
+    config_management: {
+      visual: { validation: configProviderLocales.tr.validation },
     },
   },
 } as const;

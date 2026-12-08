@@ -1,11 +1,19 @@
 [CmdletBinding()]
 param(
   [string]$CompareRef = 'origin/main',
-  [string]$UpstreamRef = 'upstream/main'
+  [string]$UpstreamRef = 'upstream/main',
+  [switch]$Incoming
 )
 
 $ErrorActionPreference = 'Stop'
 $issues = New-Object System.Collections.Generic.List[string]
+$promotionPathPattern =
+  '(^|/)(sponsor|sponsors|funding|donate|backer)(/|\.|$)|' +
+  'src/features/providers/(code0|fennoai|qiniucloud|claudeapi|aicodemirror|sponsor)|' +
+  '^tests/sponsor'
+$promotionTextPattern =
+  'affiliate|referral|agent/register|register\?[^[:space:]"'']*(aff|ref|invitecode)=|' +
+  'github\.com/sponsors|buymeacoffee|opencollective|patreon'
 
 if (-not (Get-Command 'git' -ErrorAction SilentlyContinue)) {
   throw 'git is not available in PATH.'
@@ -18,6 +26,35 @@ if (-not $repoRoot) {
 
 Push-Location $repoRoot
 try {
+  if ($Incoming) {
+    $forkRef = if ($PSBoundParameters.ContainsKey('CompareRef')) { $CompareRef } else { 'HEAD' }
+    $forkCommit = git rev-parse --verify --end-of-options "$forkRef^{commit}"
+    if ($LASTEXITCODE -ne 0) { throw "Invalid fork ref: $forkRef" }
+    $upstreamCommit = git rev-parse --verify --end-of-options "$UpstreamRef^{commit}"
+    if ($LASTEXITCODE -ne 0) { throw "Invalid upstream ref: $UpstreamRef" }
+    $base = git merge-base $forkCommit $upstreamCommit
+    if ($LASTEXITCODE -ne 0) { throw 'Could not determine the upstream merge base.' }
+
+    $incomingPaths = @(git diff --name-only --no-renames --diff-filter=AM $base $upstreamCommit --)
+    if ($LASTEXITCODE -ne 0) { throw 'Could not list incoming paths.' }
+    $pathMatches = @($incomingPaths | Where-Object { $_ -imatch $promotionPathPattern })
+    $textMatches = @(git diff --name-only --no-renames --diff-filter=AM "-G$promotionTextPattern" $base $upstreamCommit --)
+    if ($LASTEXITCODE -ne 0) { throw 'Could not scan incoming changes.' }
+    $basePaths = @(git ls-tree -r --name-only $base)
+    if ($LASTEXITCODE -ne 0) { throw 'Could not list merge-base paths.' }
+    $forkPaths = @(git ls-tree -r --name-only $forkCommit)
+    if ($LASTEXITCODE -ne 0) { throw 'Could not list fork paths.' }
+
+    foreach ($path in @($pathMatches + $textMatches | Sort-Object -Unique)) {
+      if ($path -cin $basePaths -and $path -cnotin $forkPaths) {
+        Write-Output "Previously excluded: $path"
+      } else {
+        Write-Output "Review promotion changes: $path"
+      }
+    }
+    return
+  }
+
   Write-Host 'Upstream merge audit' -ForegroundColor Cyan
   Write-Host "Repository: $repoRoot"
 
@@ -107,9 +144,6 @@ try {
   $trackedPaths = @(git ls-files)
   $untrackedPaths = @(git ls-files --others --exclude-standard)
   $allPaths = @($trackedPaths) + @($untrackedPaths)
-  $promotionPathPattern =
-    '(^|/)(sponsor|sponsors|funding|donate|backer)(/|\.|$)|' +
-    'src/features/providers/(code0|fennoai|qiniucloud|claudeapi|aicodemirror|sponsor)'
   $promotionPaths = @($allPaths | Where-Object { $_ -imatch $promotionPathPattern })
   if ($promotionPaths.Count -gt 0) {
     $issues.Add("Suspected promotion paths: $($promotionPaths.Count)")
@@ -130,9 +164,6 @@ try {
       $scanRoots | Where-Object { $path -eq $_ -or $path.StartsWith("$_/") }
     }
   )
-  $promotionTextPattern =
-    'affiliate|referral|agent/register|register\?[^[:space:]"'']*(aff|ref|invitecode)=|' +
-    'github\.com/sponsors|buymeacoffee|opencollective|patreon'
   $promotionFiles = @()
   if ($trackedScanRoots.Count -gt 0) {
     $promotionFiles += @(git grep -I -l -i -E $promotionTextPattern -- $trackedScanRoots 2>$null)
