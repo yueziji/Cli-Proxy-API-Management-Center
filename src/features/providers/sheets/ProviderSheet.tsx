@@ -72,7 +72,7 @@ export function ProviderSheet({
   ref,
 }: ProviderSheetProps) {
   const { t } = useTranslation();
-  const { showConfirmation } = useNotificationStore();
+  const showConfirmation = useNotificationStore((state) => state.showConfirmation);
   const formId = useId();
   const [submitting, setSubmitting] = useState(false);
   const [isDirty, setIsDirty] = useState(false);

@@ -14,6 +14,21 @@ import { deleteConfigPath, normalizeConfigAliases } from '@/utils/configAliases'
 // Source: backend v8.0.12 config_v8.go/config_types.go.
 // Shared behavior lives under upstream.*/client.codex; OAuth-only settings keep oauth.providers.*.
 export const ADDITION_FIELDS = [
+  {
+    key: 'googleUltraClientId',
+    path: 'oauth.providers.google-ultra.client-id'.split('.'),
+    kind: 'string',
+  },
+  {
+    key: 'googleUltraClientSecret',
+    path: 'oauth.providers.google-ultra.client-secret'.split('.'),
+    kind: 'string',
+  },
+  {
+    key: 'googleUltraClientVersion',
+    path: 'oauth.providers.google-ultra.client-version'.split('.'),
+    kind: 'string',
+  },
   { key: 'modelCatalog', path: 'models.catalog'.split('.'), kind: 'string' },
   { key: 'codexModelCatalog', path: 'models.codex-catalog'.split('.'), kind: 'string' },
   { key: 'devinModelCatalog', path: 'models.devin-catalog'.split('.'), kind: 'string' },
@@ -162,6 +177,7 @@ const wideIntegerFields = new Set<string>(['maxRequestBodyBytes', 'tlsHandshakeT
 const catalogFields = ['modelCatalog', 'codexModelCatalog', 'devinModelCatalog'] as const;
 const guardedScalar = (key: string) =>
   wideIntegerFields.has(key) ||
+  key.startsWith('googleUltraClient') ||
   key === 'sendKeepaliveBeforeFt' ||
   catalogFields.some((field) => field === key);
 type Doc = ReturnType<typeof parseDocument>;

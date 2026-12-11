@@ -5,6 +5,7 @@ import iconMeta from '@/assets/icons/meta.svg';
 import iconCopilot from '@/assets/icons/copilot.svg';
 import iconCodex from '@/assets/icons/codex.svg';
 import iconClaude from '@/assets/icons/claude.svg';
+import iconGemini from '@/assets/icons/gemini.svg';
 import iconAntigravity from '@/assets/icons/antigravity.svg';
 import iconKimiLight from '@/assets/icons/kimi-light.svg';
 import iconKimiDark from '@/assets/icons/kimi-dark.svg';
@@ -90,6 +91,14 @@ export const OAUTH_PROVIDERS: BuiltInOAuthProviderCard[] = [
   },
   {
     kind: 'builtin',
+    id: 'google-ultra',
+    label: 'Google(SIWG)',
+    titleKey: 'auth_login.google_ultra_oauth_title',
+    icon: iconGemini,
+    flow: 'browser',
+  },
+  {
+    kind: 'builtin',
     id: 'kimi',
     label: { key: 'auth_login.kimi_oauth_name' },
     titleKey: 'auth_login.kimi_oauth_title',
@@ -134,6 +143,7 @@ export const CALLBACK_SUPPORTED = new Set<string>([
   'codex',
   'anthropic',
   'antigravity',
+  'google-ultra',
   'xai',
   'devin',
 ]);
